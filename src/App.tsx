@@ -1,7 +1,13 @@
+import React from "react"
+import ContributionGraph from "./components/ContributionGraph"
+
 function App() {
   return (
     <>
-      <div>humble beginnings</div>
+    <h1 className="text-3xl font-bold underline mb-4">
+      graph
+    </h1>
+    <ContributionGraph />
     </>
   )
 }
