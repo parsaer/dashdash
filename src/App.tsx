@@ -1,13 +1,9 @@
-import React from "react"
-import ContributionGraph from "./components/ContributionGraph"
+import Graph from "./components/Graph"
 
 function App() {
   return (
     <>
-    <h1 className="text-3xl font-bold underline mb-4">
-      graph
-    </h1>
-    <ContributionGraph />
+    <Graph />
     </>
   )
 }
