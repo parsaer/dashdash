@@ -23,24 +23,45 @@ const Graph: React.FC = () => {
     setContributions(newContributions);
   };
 
+  const today = new Date();
+  const startDate = new Date(today);
+  startDate.setDate(today.getDate() - 364);
+
   const weeks = [];
+  const weeksStartDates = [];
+
   for(let i = 0;i<contributions.length;i+=7) {
     weeks.push(contributions.slice(i, i+7));
+    const weekDate = new Date(startDate);
+    weekDate.setDate(startDate.getDate() + i);
+    weeksStartDates.push(weekDatek);
   }
+
+  const monthLabel = weeksStartDates.map((date, index) => {
+    const FirstWeekOfMonth = date.getDate() <= 7;
+    if(FirstWeekOfMonth) {
+        return date.toLocaleDateString('en-US', { month: 'short' });
+    }
+    return '';
+  })
 
   return (
     <div className="p-4 space-y-4">
-      {/* title and btn */}
-      <div className="bg-white flex justify-between items-center">
-        {/* this has to be editable */}
-        <h1 className="text-2xl">Graph</h1>
-        <button className="px-3 py-2 bg-blue-500 text-white rounded-md">
-          Button
-        </button>
+      <h1 className="text=2xl">graph</h1>
+
+      {/* graph with month label */}
+      <div className="inline-block">
+        <div className="flex gap-1 mb-2">
+          {monthLabel.map((month, index) => (
+            <div key={index} className="w-3 text-xs text-gray-600">
+              {month}
+            </div>
+          ))};
+        </div>
       </div>
 
       {/* Graph */}
-      <div className="flex gap-1">
+      <div className=" justify-center flex gap-1">
         {weeks.map((week, weekIndex) => (
           <div key={weekIndex} className="flex flex-col gap-1">
             {week.map((contrib, dayIndex) => {
@@ -48,8 +69,7 @@ const Graph: React.FC = () => {
               return (
                 <div
                   key={dayIndex}
-                  onClick={() => handleBoxClick(actualIndex)}
-                  className={`w-3 h-3 rounded-sm cursor-pointer ${getColor(contrib)}`}
+                  className={`w-2.5 h-2.5 rounded-sm cursor-pointer ${getColor(contrib)}`}
                 />
               );
             })}
