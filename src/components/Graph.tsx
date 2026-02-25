@@ -1,46 +1,39 @@
 import React, { useState } from "react";
+import SettingsModal from "./SettingsModal";
 
-// need to get this info from another json
+// get data from a json file 
 const genYearData = () => {
   return Array.from({length:365}, () => Math.floor(Math.random() * 13));
 }
 
-// needs to be decided in the settings panel
 const getColor = (contributions: number) => {
   if (contributions > 8) return "bg-blue-600";
   if (contributions > 5) return "bg-blue-500";
   if (contributions > 2) return "bg-blue-400";
   if (contributions > 0) return "bg-blue-300";
-  return "bg-blue-200";
+  return "bg-gray-300";
 };
 
 const Graph: React.FC = () => {
-  // all of these has to be changeable via a setting window
   const [contributions, setContributions] = useState(genYearData());
-  const [habitName, setHabitName] = useState("Name");
-  const [habitIcon, setHabitIcon] = useState("ICON");
-  const [description, setDescription] = useState("description"); 
+  const [habitName, setHabitName] = useState("Exercise");
+  const [habitIcon, setHabitIcon] = useState("🏃");
+  const [description, setDescription] = useState("Daily workout routine");
   const [timesPerWeek, setTimesPerWeek] = useState(5);
+  const [showSettings, setShowSettings] = useState(false);
+  const [streakThreshold, setStreakThreshold] = useState(1);
+  const [firstDayOfWeek, setFirstDayOfWeek] = useState("sunday");
   
-  const handleBoxClick = (index: number) => {
-    const newContributions = [...contributions];
-    if (newContributions[index] < 12) {
-      newContributions[index]++;
-    }
-    setContributions(newContributions);
-  };
-
   const fillToday = () => {
     const newContributions = [...contributions];
-    newContributions[364] = 12; // Last index is today
+    newContributions[364] = 12;
     setContributions(newContributions);
   };
 
-  // has to be relative to every week
   const calculateStreak = () => {
     let streak = 0;
     for (let i = contributions.length - 1; i >= 0; i--) {
-      if (contributions[i] > 0) {
+      if (contributions[i] >= streakThreshold) {
         streak++;
       } else {
         break;
@@ -74,8 +67,8 @@ const Graph: React.FC = () => {
   });
 
   return (
-    <div className="p-6 space-y-4 max-w-5xl">
-      {/* Top row: Icon, Name, Tick button */}
+    <div className="p-6 space-y-3 max-w-5xl">
+      {/* Top row */}
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2">
           <span className="text-3xl">{habitIcon}</span>
@@ -90,7 +83,7 @@ const Graph: React.FC = () => {
           onClick={fillToday}
           className="ml-auto px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 flex items-center gap-2"
         >
-          ✓ Mark Today
+          ✓ Today
         </button>
       </div>
 
@@ -105,9 +98,8 @@ const Graph: React.FC = () => {
         />
       </div>
 
-      {/* Graph with months close to grid */}
+      {/* Graph */}
       <div className="inline-block">
-        {/* Month labels - minimal spacing */}
         <div className="flex gap-[3px] mb-1 ml-8">
           {monthLabel.map((month, index) => (
             <div key={index} className="w-[11px] text-[10px] text-gray-500 font-medium">
@@ -116,25 +108,20 @@ const Graph: React.FC = () => {
           ))}
         </div>
         
-        {/* Days of week + Grid */}
         <div className="flex gap-2">
-          {/* Day labels */}
           <div className="flex flex-col gap-[3px] justify-around text-[10px] text-gray-500 pr-1">
             <div>Mon</div>
             <div>Wed</div>
             <div>Fri</div>
           </div>
           
-          {/* Contribution grid */}
           <div className="flex gap-[3px]">
             {weeks.map((week, weekIndex) => (
               <div key={weekIndex} className="flex flex-col gap-[3px]">
                 {week.map((contrib, dayIndex) => {
-                  const actualIndex = weekIndex * 7 + dayIndex;
                   return (
                     <div
                       key={dayIndex}
-                      onClick={() => handleBoxClick(actualIndex)}
                       className={`w-[11px] h-[11px] rounded-sm cursor-pointer hover:ring-1 hover:ring-blue-500 ${getColor(contrib)}`}
                       title={`${contrib} contributions`}
                     />
@@ -146,7 +133,7 @@ const Graph: React.FC = () => {
         </div>
       </div>
 
-      {/* Stats row: Complete/Incomplete, Streak, Rule */}
+      {/* Stats row */}
       <div className="flex items-center gap-6 text-sm">
         <div className="flex items-center gap-2">
           {currentStreak >= timesPerWeek ? (
@@ -160,17 +147,41 @@ const Graph: React.FC = () => {
         </div>
         
         <div className="flex items-center gap-2">
-          <span className="text-xl">📊</span>
-          <div className="text-pretty">n</div>
-          <span className="text-gray-600">times per week</span>
-        </div>
-
-        <div className="flex items-center gap-2">
           <span className="text-xl">🔥</span>
           <span className="font-bold">{currentStreak}</span>
           <span className="text-gray-600">day streak</span>
         </div>
+        
+        <div className="flex items-center gap-2">
+          <span className="text-xl">📊</span>
+          <div>n</div>
+          <span className="text-gray-600">times per week</span>
+        </div>
+
+        <button
+          onClick={() => setShowSettings(true)}
+          className="ml-auto text-2xl hover:bg-gray-100 p-2 rounded-lg transition-colors"
+          title="Settings"
+        >
+          ⚙️
+        </button>
       </div>
+
+      {/* Settings */}
+      <SettingsModal
+        isOpen={showSettings}
+        onClose={() => setShowSettings(false)}
+        habitName={habitName}
+        setHabitName={setHabitName}
+        habitIcon={habitIcon}
+        setHabitIcon={setHabitIcon}
+        description={description}
+        setDescription={setDescription}
+        streakThreshold={streakThreshold}
+        setStreakThreshold={setStreakThreshold}
+        firstDayOfWeek={firstDayOfWeek}
+        setFirstDayOfWeek={setFirstDayOfWeek}
+      />
     </div>
   );
 };
